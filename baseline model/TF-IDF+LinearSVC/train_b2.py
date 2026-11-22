@@ -72,7 +72,7 @@ def main() -> None:
         random_state=SEED, stratify=dataset["label"],
     )
     pipeline = build_pipeline(SEED)
-    pipeline.steps[-1] = ("svc", LinearSVC(C=1.0, random_state=SEED))
+    pipeline.steps[-1] = ("svc", LinearSVC(C=0.1, random_state=SEED))
     pipeline.fit(train_texts, train_labels)
     expected = pipeline.predict(val_texts).tolist()
 

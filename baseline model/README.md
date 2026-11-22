@@ -64,6 +64,48 @@ Hyperparameter tuning reduced model complexity and the training-validation gap, 
 
 **Note:** Full-training-CSV accuracy includes training examples and should not be used for model selection.
 
+## B2 — TF-IDF + LinearSVC
+
+**Folder:** `TF-IDF+LinearSVC/`
+
+**Files:**
+- `preprocess.py` — Converts URL paths to headline text and preserves one input per leaderboard row.
+- `model.py` — Implements TF-IDF and linear classification for leaderboard inference using NumPy and PyTorch.
+- `train_b2.py` — Reuses B1's starter URLs, training-data cleaning, and TF-IDF configuration, then trains, exports, and evaluates B2.
+- `model.pt` — Trained PyTorch state dictionary containing the vocabulary, IDF weights, classifier coefficients, and intercept.
+
+### How to run
+
+**Training (from the B2 folder):**
+
+```bash
+python -B train_b2.py --output model_retrained.pt
+```
+
+The script reloads the exported checkpoint and runs the instructor's `eval_project_b.py` on the held-out URLs. Use an unused output filename for each run.
+
+### Results and Experiments
+
+#### Initial Baseline
+- TF-IDF: Word Unigrams + Bigrams, `min_df=2`, `max_features=20000`, and sublinear term frequency.
+- Validation Split: Same 80/20 stratified split as B1 (`seed=42`), with 3,736 training and 934 validation headlines.
+- Initial Parameter: `C=1.0`
+- Held-out Validation Accuracy: 76.12% (711/934)
+
+#### Hyperparameter Comparison
+
+All three configurations used the same TF-IDF features fitted on the training partition.
+
+| C | Held-out Validation Accuracy | Correct |
+|---:|---:|---:|
+| 0.1 | **76.55%** | 715/934 |
+| 1.0 | 76.12% | 711/934 |
+| 10.0 | 73.23% | 684/934 |
+
+#### Conclusion
+
+`C=0.1` improved B2's validation accuracy by 0.43 percentage points over `C=1.0`. B1's documented validation accuracy was 76.87%. The instructor's evaluator loaded the final B2 checkpoint (`model.pt`) and reproduced the 76.55% validation accuracy. Leaderboard inference needs only the three submission files listed below.
+
 ## Future baselines
 
 When adding another model, create a separate subfolder under `baseline model/`, then document its training command, evaluation command, configuration, and validation results here.
