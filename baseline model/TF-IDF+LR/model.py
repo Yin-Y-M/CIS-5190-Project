@@ -18,8 +18,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 # The evaluator constructs Model() BEFORE loading its state_dict, so tensor
 # shapes must be known in advance and identical at training and inference time.
-MAX_FEATURES = 20_000
-VOCAB_BYTES = 1_048_576
+MAX_FEATURES = 200_000
+VOCAB_BYTES = 16_777_216
 
 
 class Model(nn.Module):
