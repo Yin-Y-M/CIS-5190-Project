@@ -55,9 +55,10 @@ def build_pipeline(seed: int) -> Pipeline:
             sublinear_tf=True,
         )),
         ("lr", LogisticRegression(
-            C=1.0,
+            C=10.0,
             max_iter=1000,
             random_state=seed,
+            class_weight="balanced",
         )),
     ])
 
@@ -83,39 +84,52 @@ def main() -> None:
     print(f"Train: {len(X_train)} | Validation: {len(X_val)}")
 
     # Grid search happens ONLY within X_train. Each CV fold fits its own TF-IDF.
-    param_grid = {
-        "tfidf__min_df": [1, 2, 3],
-        "lr__C": [0.1, 0.3, 1.0, 3.0, 10.0],
-    }
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=args.seed)
-    search = GridSearchCV(
-        estimator=build_pipeline(args.seed),
-        param_grid=param_grid,
-        scoring="accuracy",
-        cv=cv,
-        n_jobs=args.n_jobs,
-        refit=True,
-        return_train_score=True,
-    )
-    print("\nRunning GridSearchCV: 15 parameter combinations x 5 folds = 75 fits...")
-    search.fit(X_train, y_train)
-    print(f"Best CV parameters: {search.best_params_}")
-    print(f"Best mean CV accuracy: {search.best_score_:.4f}")
+    # param_grid = {
+    #     "tfidf__min_df": [2, 3],
+    #     "lr__C": [0.1, 1.0, 10.0],
+    # }
+    # cv = StratifiedKFold(n_splits=2, shuffle=True, random_state=args.seed)
+    # search = GridSearchCV(
+    #     estimator=build_pipeline(args.seed),
+    #     param_grid=param_grid,
+    #     scoring="accuracy",
+    #     cv=cv,
+    #     n_jobs=args.n_jobs,
+    #     refit=True,
+    #     return_train_score=True,
+    #     verbose=2,
+    # )
+    # print("\nRunning GridSearchCV: 15 parameter combinations x 5 folds = 75 fits...")
+    # search.fit(X_train, y_train)
+    # print(f"Best CV parameters: {search.best_params_}")
+    # print(f"Best mean CV accuracy: {search.best_score_:.4f}")
 
-    # Save all CV results for reproducibility/reporting.
-    results = pd.DataFrame(search.cv_results_)
-    results = results[[
-        "param_tfidf__min_df", "param_lr__C",
-        "mean_train_score", "mean_test_score", "std_test_score", "rank_test_score",
-    ]].sort_values(["rank_test_score", "param_tfidf__min_df", "param_lr__C"])
-    results_path = Path(__file__).resolve().parent / "b1_grid_search_results.csv"
-    results.to_csv(results_path, index=False)
-    print(f"Saved Grid Search results to: {results_path}")
-    print(results.head(10).to_string(index=False))
+    # # Save all CV results for reproducibility/reporting.
+    # results = pd.DataFrame(search.cv_results_)
+    # results = results[[
+    #     "param_tfidf__min_df", "param_lr__C",
+    #     "mean_train_score", "mean_test_score", "std_test_score", "rank_test_score",
+    # ]].sort_values(["rank_test_score", "param_tfidf__min_df", "param_lr__C"])
+    # results_path = Path(__file__).resolve().parent / "b1_grid_search_results.csv"
+    # results.to_csv(results_path, index=False)
+    # print(f"Saved Grid Search results to: {results_path}")
+    # print(results.head(10).to_string(index=False))
 
-    # refit=True: the best configuration is trained on ALL of X_train, not X_val.
-    validation_pipeline = search.best_estimator_
+    # # refit=True: the best configuration is trained on ALL of X_train, not X_val.
+    # validation_pipeline = search.best_estimator_
+    # y_pred = validation_pipeline.predict(X_val)
+    # Train directly using the previously selected hyperparameters.
+    print("\nTraining with fixed hyperparameters...")
+    print(f"MAX_FEATURES: {MAX_FEATURES}")
+    print("min_df: 2")
+    print("C: 10.0")
+
+    validation_pipeline = build_pipeline(args.seed)
+    validation_pipeline.fit(X_train, y_train)
+
     y_pred = validation_pipeline.predict(X_val)
+
+
     print(f"\nHeld-out validation accuracy: {accuracy_score(y_val, y_pred):.4f}")
     print(classification_report(y_val, y_pred, labels=LABELS, digits=4))
     print("Confusion matrix (rows/columns: FoxNews, NBC):")
@@ -153,7 +167,8 @@ def main() -> None:
     print("PyTorch-compatible predict() agrees with sklearn on every validation example.")
 
     # Refit with the selected settings on ALL deduplicated headlines for submission.
-    full_pipeline = build_pipeline(args.seed).set_params(**search.best_params_)
+    # full_pipeline = build_pipeline(args.seed).set_params(**search.best_params_)
+    full_pipeline = build_pipeline(args.seed)
     full_pipeline.fit(df["text"], df["label"])
     final_model = Model()
     final_model.set_from_sklearn(
