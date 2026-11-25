@@ -52,7 +52,7 @@ def evaluate_urls(csv_path: Path, output: Path, validation_texts: list[str]) -> 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=HERE / "model.pt")
+    parser.add_argument("--output", type=Path, default=HERE / "model_clean.pt")
     args = parser.parse_args()
     if args.output.exists():
         parser.error(f"Output already exists: {args.output}")
@@ -65,7 +65,7 @@ def main() -> None:
     finally:
         sys.path.pop(0)
 
-    csv_path = B1 / "url_train.csv"
+    csv_path = B1 / "clean_urls.csv"
     dataset = load_dataset(str(csv_path))
     train_texts, val_texts, train_labels, val_labels = train_test_split(
         dataset["text"], dataset["label"], test_size=0.2,

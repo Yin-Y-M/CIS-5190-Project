@@ -1,7 +1,7 @@
 """Train and tune B1 (TF-IDF + Logistic Regression) for CIS 5190 Project B.
 
-Run from the directory containing model.py, preprocess.py, and url_train.csv:
-    python train_b1.py --csv url_train.csv --output model.pt
+Run from the directory containing model.py, preprocess.py, and clean_urls.csv:
+    python train_b1.py --csv clean_urls.csv --output model.pt
 
 Only model.py, preprocess.py, and model.pt are submitted to the leaderboard.
 """
@@ -64,7 +64,7 @@ def build_pipeline(seed: int) -> Pipeline:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="B1: TF-IDF + LR, CV tuning and leaderboard export")
-    parser.add_argument("--csv", default="url_train.csv", help="Labeled training URLs")
+    parser.add_argument("--csv", default="clean_urls.csv", help="Labeled training URLs")
     parser.add_argument("--output", default="model.pt", help="PyTorch state_dict output")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--n-jobs", type=int, default=2,
@@ -86,6 +86,7 @@ def main() -> None:
     param_grid = {
         "tfidf__min_df": [1, 2, 3],
         "lr__C": [0.1, 0.3, 1.0, 3.0, 10.0],
+        "lr__class_weight": [None, "balanced"],
     }
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=args.seed)
     search = GridSearchCV(
@@ -97,7 +98,7 @@ def main() -> None:
         refit=True,
         return_train_score=True,
     )
-    print("\nRunning GridSearchCV: 15 parameter combinations x 5 folds = 75 fits...")
+    print("\nRunning GridSearchCV: 30 parameter combinations x 5 folds = 150 fits...")
     search.fit(X_train, y_train)
     print(f"Best CV parameters: {search.best_params_}")
     print(f"Best mean CV accuracy: {search.best_score_:.4f}")
@@ -105,9 +106,20 @@ def main() -> None:
     # Save all CV results for reproducibility/reporting.
     results = pd.DataFrame(search.cv_results_)
     results = results[[
-        "param_tfidf__min_df", "param_lr__C",
-        "mean_train_score", "mean_test_score", "std_test_score", "rank_test_score",
-    ]].sort_values(["rank_test_score", "param_tfidf__min_df", "param_lr__C"])
+        "param_tfidf__min_df",
+        "param_lr__C",
+        "param_lr__class_weight",
+        "mean_train_score",
+        "mean_test_score",
+        "std_test_score",
+        "rank_test_score",
+    ]].sort_values([
+        "rank_test_score",
+        "param_tfidf__min_df",
+        "param_lr__C",
+        "param_lr__class_weight",
+    ])
+
     results_path = Path(__file__).resolve().parent / "b1_grid_search_results.csv"
     results.to_csv(results_path, index=False)
     print(f"Saved Grid Search results to: {results_path}")
