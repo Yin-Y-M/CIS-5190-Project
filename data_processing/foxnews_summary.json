@@ -1,0 +1,97 @@
+{
+  "collection_started_utc": "2026-11-15T22:41:39.172851+00:00",
+  "collection_finished_utc": "2026-11-15T22:41:53.167236+00:00",
+  "source": "https://www.foxnews.com/sitemap.xml",
+  "collection_strategy": "Collect all sections from the first three pages, then collect only world articles until the target is reached or the page limit is reached.",
+  "base_pages": 3,
+  "max_pages": 10,
+  "pages_fetched": 7,
+  "target_world": 1100,
+  "retained_world": 1399,
+  "world_target_reached": true,
+  "baseline_rows": 4800,
+  "raw_rows": 35000,
+  "removed": {
+    "duplicate_headline": 44,
+    "missing_article_path": 4
+  },
+  "non_world_skipped_during_targeted_collection": 19117,
+  "retained_rows": 15835,
+  "sections": {
+    "outkick-sports": 3628,
+    "politics": 3194,
+    "us": 1722,
+    "media": 1452,
+    "world": 1399,
+    "entertainment": 1009,
+    "opinion": 691,
+    "outkick-betting": 567,
+    "sports": 387,
+    "travel": 382,
+    "health": 301,
+    "tech": 260,
+    "outkick-culture": 242,
+    "food-drink": 234,
+    "deals": 209,
+    "lifestyle": 67,
+    "outkick": 42,
+    "outkick-analysis": 18,
+    "science": 17,
+    "culture": 7,
+    "true-crime": 4,
+    "faith-values": 2,
+    "forum": 1
+  },
+  "pages": [
+    {
+      "page": 1,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles",
+      "raw_links": 5000,
+      "new_links_retained": 4982,
+      "new_world_links": 169
+    },
+    {
+      "page": 2,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles&page=2",
+      "raw_links": 5000,
+      "new_links_retained": 4985,
+      "new_world_links": 178
+    },
+    {
+      "page": 3,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles&page=3",
+      "raw_links": 5000,
+      "new_links_retained": 4985,
+      "new_world_links": 169
+    },
+    {
+      "page": 4,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles&page=4",
+      "raw_links": 5000,
+      "new_links_retained": 178,
+      "new_world_links": 178
+    },
+    {
+      "page": 5,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles&page=5",
+      "raw_links": 5000,
+      "new_links_retained": 147,
+      "new_world_links": 147
+    },
+    {
+      "page": 6,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles&page=6",
+      "raw_links": 5000,
+      "new_links_retained": 235,
+      "new_world_links": 235
+    },
+    {
+      "page": 7,
+      "source_url": "https://www.foxnews.com/sitemap.xml?type=articles&page=7",
+      "raw_links": 5000,
+      "new_links_retained": 323,
+      "new_world_links": 323
+    }
+  ],
+  "date_note": "sitemap_lastmod is a modification timestamp, not necessarily an article publication date."
+}

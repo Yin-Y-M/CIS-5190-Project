@@ -9,19 +9,47 @@ The goal is to classify news headlines as originating from **Fox News** or **NBC
 ## Repository Structure
 
 ```text
-.
-├── baseline/
-│   ├── model.py
-│   ├── preprocess.py
-│   ├── train_baseline.py
-│   ├── model.pt
-│   └── url_train.csv
+
+CIS-5190-Project/
+├── baseline model/
+│   ├── teacher_baseline/
+│   │   ├── model.py
+│   │   ├── preprocess.py
+│   │   ├── train_baseline.py
+│   │   ├── model.pt
+│   │   └── url_train.csv
+│   ├── TF-IDF+LinearSVC/
+│   │   ├── model.py
+│   │   ├── preprocess.py
+│   │   ├── train_b2.py
+│   │   ├── model.pt
+│   │   └── model_retrained.pt
+│   ├── TF-IDF+LR/
+│   │   ├── model.py
+│   │   ├── preprocess.py
+│   │   ├── train_b1.py
+│   │   ├── model.pt
+│   │   ├── model_tuned.pt
+│   │   ├── b1_grid_search_results.csv
+│   │   ├── b1_errors.csv
+│   │   └── url_train.csv
+│   └── README.md
+├── data/
+│   ├── baseline_url_train.csv
+│   ├── foxnews_raw.csv
+│   ├── foxnews_urls.csv
+│   ├── foxnews_summary.json
+│   └── nbc_urls_5000.csv
+├── scripts/
+│   ├── collect_foxnews.py
+│   └── collect_nbc_urls.py
 ├── template/
 │   ├── model_template.py
 │   └── preprocess_template.py
-├── data/                 # Additional datasets (when available)
-├── eval_project_b.py    # Instructor-provided local evaluator
+├── .gitignore
+├── eval_project_b.py
 └── README.md
+
 ```
 
 `baseline/` and `template/` contain the original instructor-provided files and should be kept unchanged. New experiments and models can be added separately as the project progresses.

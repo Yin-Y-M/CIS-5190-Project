@@ -183,7 +183,7 @@ def main():
     out_dir = os.path.dirname(os.path.abspath(args.output))
     if out_dir and not os.path.exists(out_dir):
         os.makedirs(out_dir, exist_ok=True)
-    torch.save(model.state_dict(), "model.pt")
+    torch.save(model.state_dict(), args.output)
     print(f"Saved trained model to {args.output}")
 
 
