@@ -1,3 +1,6 @@
+'''
+python clean_urls.py --confirm-conflicts
+'''
 from pathlib import Path
 import sys
 
