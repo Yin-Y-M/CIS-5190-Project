@@ -4,87 +4,157 @@ Group project for **CIS 5190: Applied Machine Learning (Fall 2026)** at the Univ
 
 ## Overview
 
-The goal is to classify news headlines as originating from **Fox News** or **NBC News**. The evaluation pipeline provides headline-only URL paths, without the publisher domain or other identifying URL components. Our work focuses on preprocessing, model development, and evaluation on unseen examples.
+This project aims to classify news headlines as originating from **Fox News** or **NBC News** using only the headline portion of each article URL. Publisher domains, section information, and words containing digits are removed from the evaluation inputs.
+
+Our work includes large-scale data collection, data cleaning and deduplication, feature engineering, model development, hyperparameter tuning, and performance evaluation.
+
+Our final model, **Word TF-IDF + LinearSVC**, achieved **98.9% accuracy on the leaderboard**.
+
+## Final Results
+
+| Metric | Result |
+|---|---:|
+| Instructor Baseline Leaderboard Accuracy | 75.50% |
+| Final Model Leaderboard Accuracy | **98.90%** |
+| Absolute Improvement | **+23.40 percentage points** |
+| Final Training Dataset Size | 566,802 |
+| Full Training Accuracy | 99.95% |
 
 ## Repository Structure
 
 ```text
-
 CIS-5190-Project/
-├── baseline model/
-│   ├── teacher_baseline/
-│   │   ├── model.py
-│   │   ├── preprocess.py
-│   │   ├── train_baseline.py
-│   │   ├── model.pt
-│   │   └── url_train.csv
-│   ├── TF-IDF+LinearSVC/
-│   │   ├── model.py
-│   │   ├── preprocess.py
-│   │   ├── train_b2.py
-│   │   ├── model.pt
-│   │   └── model_retrained.pt
-│   ├── TF-IDF+LR/
-│   │   ├── model.py
-│   │   ├── preprocess.py
-│   │   ├── train_b1.py
-│   │   ├── model.pt
-│   │   ├── model_tuned.pt
-│   │   ├── b1_grid_search_results.csv
-│   │   ├── b1_errors.csv
-│   │   └── url_train.csv
-│   └── README.md
-├── data/
-│   ├── baseline_url_train.csv
-│   ├── foxnews_raw.csv
-│   ├── foxnews_urls.csv
-│   ├── foxnews_summary.json
-│   └── nbc_urls_5000.csv
-├── scripts/
-│   ├── collect_foxnews.py
-│   └── collect_nbc_urls.py
-├── template/
-│   ├── model_template.py
-│   └── preprocess_template.py
+├── baseline model/        # Baseline and classical ML experiments
+├── data/                  # Initial dataset and collected URLs
+├── data_analysis/         # Dataset analysis and comparison
+├── data_new/              # Expanded dataset and cleaning pipeline
+├── data_processing/       # Initial data processing pipeline
+├── data_split_check/      # Dataset overlap and split analysis
+├── final model/           # Final model, weights, and experiment results
+├── scripts/               # Initial data collection scripts
+├── scripts_more_data/     # Extended data collection scripts
+├── template/              # Instructor-provided templates
+├── textcnn/               # TextCNN experiments
 ├── .gitignore
-├── eval_project_b.py
+├── eval_project_b.py      # Instructor-provided evaluation script
 └── README.md
-
 ```
 
-`baseline/` and `template/` contain the original instructor-provided files and should be kept unchanged. New experiments and models can be added separately as the project progresses.
+Additional implementation details and experiment results are documented in the corresponding subdirectories.
 
-## Local Evaluation
+## Dataset
 
-Install the dependencies used by the baseline (Python, PyTorch, NumPy, and scikit-learn), then run the following command from the repository root:
+The training dataset combines the instructor-provided URLs with additional articles collected from Fox News and NBC News.
+
+The data processing pipeline includes URL extraction, headline preprocessing, duplicate removal, and conflicting-label removal.
+
+The final dataset used for model training contains **566,802 unique labeled headlines**:
+
+| News Source | Samples |
+|---|---:|
+| Fox News | 313,114 |
+| NBC News | 253,688 |
+| **Total** | **566,802** |
+
+The cleaned dataset used by the final training pipeline is located at `data_new/clean_urls.csv`.
+
+## Model Experiments
+
+We explored multiple approaches to news source classification, including:
+
+- Instructor-provided neural network baseline
+- TF-IDF + Logistic Regression
+- TF-IDF + LinearSVC
+- Character-level TF-IDF + LinearSVC
+- TextCNN
+
+Our experiments investigated feature representation, vocabulary size, regularization strength, training performance, and validation performance.
+
+## Final Model
+
+The final model uses word-level TF-IDF features with a Linear Support Vector Classifier (LinearSVC).
+
+| Parameter | Value |
+|---|---|
+| Feature Extraction | Word-level TF-IDF |
+| N-gram Range | (1, 2) |
+| Max Features | 500,000 |
+| Minimum Document Frequency | 2 |
+| Classifier | LinearSVC |
+| Regularization Parameter (C) | 100 |
+| Random Seed | 42 |
+
+Two LinearSVC variants were evaluated:
+
+| Metric | Generalized (C=1) | HighFit (C=100) |
+|---|---:|---:|
+| Training Accuracy | 96.31% | 99.98% |
+| Validation Accuracy | 80.99% | 76.85% |
+| Full Training Accuracy | 95.83% | 99.95% |
+
+Although the HighFit variant achieved lower local validation accuracy, it achieved **98.9% leaderboard accuracy** and was selected as our final model.
+
+See [Final Model Documentation](final%20model/README.md) for detailed configurations, experiment results, and file descriptions.
+
+## Getting Started
+
+### Dependencies
+
+Install the dependencies required for training and evaluation:
 
 ```bash
-python eval_project_b.py --model baseline/model.py --preprocess baseline/preprocess.py --weights baseline/model.pt --csv baseline/url_train.csv
+pip install numpy pandas torch scikit-learn
 ```
 
-The evaluator strips publisher-identifying information from the URLs before passing the headline paths to `prepare_data`. It reports accuracy and inference time.
+### Reproduce Training
 
-## Baseline Results
+From the repository root:
 
-The original instructor-provided baseline was evaluated locally and on the leaderboard.
+```bash
+cd "final model"
+python train_b2.py --csv ../data_new/clean_urls.csv --n-jobs 4
+```
 
-| Evaluation | Dataset | Examples | Accuracy |
-|---|---|---:|---:|
-| Local Evaluation | url_train.csv | 4,800 | 89.48% |
-| Leaderboard | url_val16k | 8,000 | 75.50% |
+The training pipeline performs:
 
-The leaderboard evaluates the model on a separate dataset, providing a better indication of its generalization performance.
+1. Dataset loading, cleaning, and deduplication.
+2. Stratified 80/20 train-validation splitting.
+3. Three-fold cross-validation and hyperparameter tuning.
+4. Evaluation of the Generalized and HighFit variants.
+5. Retraining on the full dataset.
+6. Model export and prediction consistency verification.
 
-## Development Workflow
+Model weights and experiment results are saved to the `final model/` directory.
 
-1. Keep `main` as the latest tested, working version.
-2. Make changes on a separate feature or experiment branch.
-3. Run the local evaluator and record experiment results before merging.
-4. Open a pull request for teammates to review.
-5. Keep each model implementation, preprocessing file, and weight checkpoint compatible.
+**Note:** Running the training script will overwrite the existing model weights and experiment results.
+
+### Local Evaluation
+
+From the repository root:
+
+```bash
+python eval_project_b.py --model "final model/model.py" --preprocess "final model/preprocess.py" --weights "final model/model_highfit.pt" --csv path/to/evaluation.csv
+```
+
+Replace `path/to/evaluation.csv` with a labeled evaluation dataset containing full article URLs.
+
+The evaluator removes publisher-identifying URL information before passing the headline paths to the model. It reports classification accuracy and inference time.
+
+For independent evaluation, use a dataset that was not included in model training.
+
+## Leaderboard Submission
+
+The final submission consists of the following files in `final model/`:
+
+- `model.py`
+- `preprocess.py`
+- `model_highfit.pt`
+
+**Verified leaderboard accuracy: 0.989 (98.9%).**
 
 ## Notes
 
-- The final leaderboard submission uses `model.py`, `preprocess.py`, and `model.pt`.
-- Additional training data and experiments will be documented as the project develops.
-- Do not commit virtual environments, Python cache files, credentials, or unnecessarily large generated artifacts.
+- The final model and its associated experiment results are stored in `final model/`.
+- Earlier models and data processing pipelines are retained for comparison and reproducibility.
+- Full training accuracy is an in-sample metric and should not be interpreted as independent evaluation performance.
+- Python cache files, virtual environments, credentials, and temporary experiment outputs should not be committed.
