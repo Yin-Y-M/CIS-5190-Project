@@ -8,39 +8,39 @@ This project aims to classify news headlines as originating from **Fox News** or
 
 Our work includes large-scale data collection, data cleaning and deduplication, feature engineering, model development, hyperparameter tuning, and performance evaluation.
 
-Our final model, **Word TF-IDF + LinearSVC**, achieved **98.9% accuracy on the leaderboard**.
+Our final model, **Word TF-IDF + LinearSVC**, achieved **98.99% accuracy on the leaderboard**.
 
 ## Final Results
 
 | Metric | Result |
 |---|---:|
 | Instructor Baseline Leaderboard Accuracy | 75.50% |
-| Final Model Leaderboard Accuracy | **98.90%** |
-| Absolute Improvement | **+23.40 percentage points** |
-| Final Training Dataset Size | 566,802 |
-| Full Training Accuracy | 99.95% |
+| Final Model Leaderboard Accuracy | **98.99%** |
+| Absolute Improvement | **+23.49 percentage points** |
+| Final Training Dataset Size | 477,392 |
+| Full Training Accuracy | 99.97% |
 
 ## Repository Structure
 
 ```text
 CIS-5190-Project/
-├── baseline model/        # Baseline and classical ML experiments
-├── data/                  # Initial dataset and collected URLs
-├── data_analysis/         # Dataset analysis and comparison
-├── data_new/              # Expanded dataset and cleaning pipeline
-├── data_processing/       # Initial data processing pipeline
-├── data_split_check/      # Dataset overlap and split analysis
-├── final model/           # Final model, weights, and experiment results
-├── scripts/               # Initial data collection scripts
-├── scripts_more_data/     # Extended data collection scripts
-├── template/              # Instructor-provided templates
-├── textcnn/               # TextCNN experiments
+├── baseline model/       # Baseline and classical ML experiments
+├── data/                 # Initial dataset and collected URLs
+├── data_analysis/        # Dataset analysis and comparison
+├── data_new/             # Expanded dataset and cleaning pipeline
+├── data_processing/      # Initial data processing pipeline
+├── data_split_check/     # Dataset overlap and split analysis
+├── final model/          # Final model, weights, and experiment results
+├── scripts/              # Initial data collection scripts
+├── scripts_more_data/    # Extended data collection scripts
+├── template/             # Instructor-provided templates
+├── textcnn/              # TextCNN experiments
 ├── .gitignore
-├── eval_project_b.py      # Instructor-provided evaluation script
+├── eval_project_b.py     # Instructor-provided evaluation script
 └── README.md
 ```
 
-Additional implementation details and experiment results are documented in the corresponding subdirectories.
+Additional implementation details and experiment results are available in the corresponding subdirectories.
 
 ## Dataset
 
@@ -48,13 +48,13 @@ The training dataset combines the instructor-provided URLs with additional artic
 
 The data processing pipeline includes URL extraction, headline preprocessing, duplicate removal, and conflicting-label removal.
 
-The final dataset used for model training contains **566,802 unique labeled headlines**:
+The final dataset used for model training contains **477,392 unique labeled headlines**:
 
 | News Source | Samples |
 |---|---:|
-| Fox News | 313,114 |
-| NBC News | 253,688 |
-| **Total** | **566,802** |
+| Fox News | 313,116 |
+| NBC News | 164,276 |
+| **Total** | **477,392** |
 
 The cleaned dataset used by the final training pipeline is located at `data_new/clean_urls.csv`.
 
@@ -68,7 +68,7 @@ We explored multiple approaches to news source classification, including:
 - Character-level TF-IDF + LinearSVC
 - TextCNN
 
-Our experiments investigated feature representation, vocabulary size, regularization strength, training performance, and validation performance.
+Our experiments investigated feature representation, vocabulary size, regularization strength, dataset composition, training performance, and validation performance.
 
 ## Final Model
 
@@ -79,6 +79,7 @@ The final model uses word-level TF-IDF features with a Linear Support Vector Cla
 | Feature Extraction | Word-level TF-IDF |
 | N-gram Range | (1, 2) |
 | Max Features | 500,000 |
+| Actual Vocabulary Size | 479,892 |
 | Minimum Document Frequency | 2 |
 | Classifier | LinearSVC |
 | Regularization Parameter (C) | 100 |
@@ -88,11 +89,11 @@ Two LinearSVC variants were evaluated:
 
 | Metric | Generalized (C=1) | HighFit (C=100) |
 |---|---:|---:|
-| Training Accuracy | 96.31% | 99.98% |
-| Validation Accuracy | 80.99% | 76.85% |
-| Full Training Accuracy | 95.83% | 99.95% |
+| Training Accuracy | 96.40% | 99.97% |
+| Validation Accuracy | 81.44% | 77.68% |
+| Full Training Accuracy | 96.39% | 99.97% |
 
-Although the HighFit variant achieved lower local validation accuracy, it achieved **98.9% leaderboard accuracy** and was selected as our final model.
+Although the HighFit variant achieved lower local validation accuracy, it achieved **98.99% leaderboard accuracy** and was selected as our final model.
 
 See [Final Model Documentation](final%20model/README.md) for detailed configurations, experiment results, and file descriptions.
 
@@ -133,14 +134,12 @@ Model weights and experiment results are saved to the `final model/` directory.
 From the repository root:
 
 ```bash
-python eval_project_b.py --model "final model/model.py" --preprocess "final model/preprocess.py" --weights "final model/model_highfit.pt" --csv path/to/evaluation.csv
+python eval_project_b.py --model "final model/model.py" --preprocess "final model/preprocess.py" --weights "final model/model_highfit.pt" --csv data_new/url_train.csv
 ```
-
-Replace `path/to/evaluation.csv` with a labeled evaluation dataset containing full article URLs.
 
 The evaluator removes publisher-identifying URL information before passing the headline paths to the model. It reports classification accuracy and inference time.
 
-For independent evaluation, use a dataset that was not included in model training.
+Since the instructor-provided dataset was included in the training data, this command serves as a local sanity check rather than an independent evaluation. For independent evaluation, use a labeled dataset that was not included in model training.
 
 ## Leaderboard Submission
 
@@ -150,7 +149,7 @@ The final submission consists of the following files in `final model/`:
 - `preprocess.py`
 - `model_highfit.pt`
 
-**Verified leaderboard accuracy: 0.989 (98.9%).**
+**Verified leaderboard accuracy: 0.9899 (98.99%).**
 
 ## Notes
 
